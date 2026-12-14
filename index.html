@@ -32,6 +32,7 @@
     overflow: hidden;
   }
   .top {
+    position: relative;
     padding: 40px 32px 28px;
     text-align: center;
     border-bottom: 1px solid var(--line);
@@ -90,6 +91,22 @@
     cursor: pointer;
   }
   .btn.primary { background: var(--accent); color: #fff; }
+  .weather {
+    position: absolute;
+    top: 14px;
+    right: 16px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: #f5f8fd;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .weather[hidden] { display: none; }
+  .weather-icon { font-size: 18px; line-height: 1; }
   .quote {
     margin: 0 32px 32px;
     padding: 20px 20px 16px;
@@ -120,6 +137,10 @@
 <body>
   <main class="card">
     <section class="top">
+      <div class="weather" id="weather" hidden>
+        <span class="weather-icon" id="weather-icon"></span>
+        <span id="weather-temp"></span>
+      </div>
       <img class="logo" src="logo.png" alt="평촌아이티 로고"
            onerror="this.style.display='none'; document.querySelector('.logo-fallback').style.display='flex';">
       <div class="logo-fallback" aria-hidden="true">평</div>
@@ -202,6 +223,58 @@
 
   quoteBtn.addEventListener('click', loadQuote);
   loadQuote();
+
+  // 날씨 (Open-Meteo, WMO 날씨 코드)
+  var PYEONGCHON = { lat: 37.39, lon: 126.96 };
+
+  function weatherInfo(code, isDay) {
+    if (code === 0) return isDay ? ['☀️', '맑음'] : ['🌙', '맑음'];
+    if (code === 1 || code === 2) return isDay ? ['🌤️', '구름 조금'] : ['☁️', '구름 조금'];
+    if (code === 3) return ['☁️', '흐림'];
+    if (code === 45 || code === 48) return ['🌫️', '안개'];
+    if (code >= 51 && code <= 57) return ['🌦️', '이슬비'];
+    if ((code >= 61 && code <= 67) || (code >= 80 && code <= 82)) return ['🌧️', '비'];
+    if ((code >= 71 && code <= 77) || code === 85 || code === 86) return ['🌨️', '눈'];
+    if (code >= 95) return ['⛈️', '뇌우'];
+    return ['🌡️', '날씨'];
+  }
+
+  function loadWeather(pos) {
+    var url = 'https://api.open-meteo.com/v1/forecast'
+      + '?latitude=' + pos.lat.toFixed(2) + '&longitude=' + pos.lon.toFixed(2)
+      + '&current=temperature_2m,weather_code,is_day&timezone=auto';
+    fetch(url)
+      .then(function (res) { if (!res.ok) throw new Error(res.status); return res.json(); })
+      .then(function (data) {
+        var cur = data.current;
+        var info = weatherInfo(cur.weather_code, cur.is_day === 1);
+        var box = document.getElementById('weather');
+        document.getElementById('weather-icon').textContent = info[0];
+        document.getElementById('weather-temp').textContent = Math.round(cur.temperature_2m) + '°';
+        box.title = info[1];
+        box.setAttribute('aria-label', '현재 날씨 ' + info[1] + ', ' + Math.round(cur.temperature_2m) + '도');
+        box.hidden = false;
+      })
+      .catch(function () { /* 실패 시 날씨 칸은 숨긴 채로 둠 */ });
+  }
+
+  if (navigator.geolocation) {
+    var settled = false;
+    var useLocation = function (pos) {
+      if (settled) return;
+      settled = true;
+      loadWeather(pos);
+    };
+    // 위치 권한 창에 응답이 없으면 8초 뒤 평촌 기준으로 표시
+    setTimeout(function () { useLocation(PYEONGCHON); }, 8000);
+    navigator.geolocation.getCurrentPosition(
+      function (p) { useLocation({ lat: p.coords.latitude, lon: p.coords.longitude }); },
+      function () { useLocation(PYEONGCHON); },
+      { timeout: 5000, maximumAge: 600000 }
+    );
+  } else {
+    loadWeather(PYEONGCHON);
+  }
 </script>
 </body>
 </html>
