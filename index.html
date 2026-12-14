@@ -2,158 +2,211 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#DFE4E1">
 <title>홍길동 | 평촌아이티</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap">
 <style>
   :root {
-    --ink: #1c2430;
-    --muted: #6b7686;
-    --accent: #1f5fbf;
-    --line: #e3e7ee;
-    --bg: #eef1f5;
+    --paper: #FFFFFF;   /* 명함 종이 */
+    --desk: #DFE4E1;    /* 책상(배경) */
+    --ink: #1B201D;     /* 글자, 주요 버튼 */
+    --pencil: #5C6560;  /* 보조 글자 */
+    --rule: #C9D0CC;    /* 구분선 */
   }
-  * { box-sizing: border-box; margin: 0; padding: 0; }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
   body {
+    margin: 0;
+    background: var(--desk);
+    color: var(--ink);
+    font-family: "IBM Plex Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    font-size: 15px;
+    line-height: 1.5;
+  }
+  :focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+
+  .page {
+    display: flex;
+    flex-direction: column;
+    max-width: 440px;
     min-height: 100vh;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 24px;
-    background: var(--bg);
-    font-family: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
-    color: var(--ink);
+    min-height: 100dvh;
+    margin: 0 auto;
+    padding: max(28px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom));
   }
-  .card {
-    width: 100%;
-    max-width: 420px;
-    background: #fff;
-    border-radius: 18px;
-    box-shadow: 0 12px 40px rgba(28, 36, 48, 0.12);
-    overflow: hidden;
-  }
-  .top {
-    position: relative;
-    padding: 40px 32px 28px;
-    text-align: center;
-    border-bottom: 1px solid var(--line);
-  }
-  .logo {
-    height: 72px;
-    max-width: 220px;
-    object-fit: contain;
-    margin-bottom: 16px;
-  }
-  .logo-fallback {
-    display: none;
-    width: 72px; height: 72px;
-    margin: 0 auto 16px;
-    border-radius: 16px;
-    background: var(--accent);
-    color: #fff;
-    font-size: 28px;
-    font-weight: 700;
-    align-items: center;
-    justify-content: center;
-  }
-  .company { font-size: 15px; color: var(--muted); letter-spacing: 0.04em; }
-  .person { padding: 28px 32px 8px; text-align: center; }
-  .name { font-size: 30px; font-weight: 700; letter-spacing: 0.08em; }
-  .title { margin-top: 6px; font-size: 15px; color: var(--accent); font-weight: 600; }
-  .contact { padding: 20px 32px 32px; }
-  .row {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    padding: 14px 16px;
-    border: 1px solid var(--line);
-    border-radius: 12px;
-    text-decoration: none;
-    color: var(--ink);
-    transition: background .15s, border-color .15s;
-  }
-  .row:hover { background: #f5f8fd; border-color: var(--accent); }
-  .row svg { flex: none; width: 22px; height: 22px; color: var(--accent); }
-  .row .label { font-size: 12px; color: var(--muted); }
-  .row .value { font-size: 17px; font-weight: 600; letter-spacing: 0.02em; }
-  .actions { display: flex; gap: 10px; margin-top: 12px; }
-  .btn {
+
+  /* ===== 명함 ===== */
+  .hold {               /* 버튼 위 남는 공간의 가운데에 명함을 둠 */
     flex: 1;
-    padding: 12px;
-    border-radius: 10px;
-    border: 1px solid var(--accent);
-    background: #fff;
-    color: var(--accent);
-    font: inherit;
-    font-size: 14px;
-    font-weight: 600;
-    text-align: center;
-    text-decoration: none;
-    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding-bottom: 8vh;
   }
-  .btn.primary { background: var(--accent); color: #fff; }
+  .stage {
+    perspective: 1400px;
+    animation: handIn .9s cubic-bezier(.2, .8, .2, 1) backwards;
+  }
+  @keyframes handIn { from { opacity: 0; transform: translateY(48px) rotate(-3deg); } }
+
+  .card {
+    display: grid;              /* 앞·뒷면을 같은 칸에 겹침: 내용이 길면 함께 늘어남 */
+    aspect-ratio: 9 / 5;        /* 실물 명함 비율 90×50mm */
+    transform-style: preserve-3d;
+    transition: transform .7s cubic-bezier(.3, .7, .2, 1);
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .card.flipped { transform: rotateY(180deg); }
+
+  .face {
+    grid-area: 1 / 1;
+    display: flex;
+    flex-direction: column;
+    padding: 18px 20px;
+    background: var(--paper);
+    border-radius: 8px;
+    box-shadow: 0 1px 1px rgba(27, 32, 29, .08), 0 14px 30px -12px rgba(27, 32, 29, .35);
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+  }
+  .back { transform: rotateY(180deg); }
+
+  /* 앞면 */
+  .front-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+  .logo { display: block; height: 22px; width: auto; }
   .weather {
-    position: absolute;
-    top: 14px;
-    right: 16px;
     display: flex;
     align-items: center;
     gap: 4px;
-    padding: 4px 10px;
-    border-radius: 999px;
-    background: #f5f8fd;
-    font-size: 14px;
-    font-weight: 600;
-    color: var(--ink);
+    font-size: 13px;
+    color: var(--pencil);
+    font-variant-numeric: tabular-nums;
   }
   .weather[hidden] { display: none; }
-  .weather-icon { font-size: 18px; line-height: 1; }
-  .quote {
-    margin: 0 32px 32px;
-    padding: 20px 20px 16px;
-    background: #f5f8fd;
-    border-left: 3px solid var(--accent);
-    border-radius: 10px;
-  }
-  .quote-text { font-size: 15px; line-height: 1.6; word-break: keep-all; min-height: 24px; }
-  .quote-text::before { content: "\201C"; color: var(--accent); font-weight: 700; margin-right: 2px; }
-  .quote-text::after { content: "\201D"; color: var(--accent); font-weight: 700; margin-left: 2px; }
-  .quote-foot { display: flex; align-items: center; justify-content: space-between; margin-top: 10px; gap: 10px; }
-  .quote-author { font-size: 13px; color: var(--muted); }
-  .quote-refresh {
-    flex: none;
-    border: none;
-    background: none;
-    color: var(--accent);
-    font: inherit;
-    font-size: 13px;
+  .weather-icon { font-size: 16px; line-height: 1; }
+
+  .who { margin-top: auto; padding-top: 16px; }
+  .name-line { display: flex; align-items: baseline; gap: 10px; }
+  .name { margin: 0; font-size: 34px; line-height: 1.15; font-weight: 700; letter-spacing: -.01em; }
+  .title { font-size: 15px; font-weight: 600; color: var(--pencil); }
+  .company { margin: 2px 0 0; font-size: 15px; color: var(--pencil); }
+  .phone {
+    margin: 10px 0 0;
+    padding-top: 10px;
+    border-top: 1px solid var(--rule);
+    font-size: 17px;
     font-weight: 600;
+    letter-spacing: .02em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* 뒷면: 오늘의 문장 */
+  .back { justify-content: space-between; }
+  .quote-text {
+    margin: 0;
+    font-size: 16px;
+    line-height: 1.65;
+    word-break: keep-all;
+    transition: opacity .3s, transform .3s;
+  }
+  .quote-author {
+    margin: 8px 0 0;
+    font-size: 13px;
+    color: var(--pencil);
+    transition: opacity .3s, transform .3s;
+  }
+  .loading .quote-text, .loading .quote-author { opacity: 0; transform: translateY(6px); }
+  .error .quote-text { font-size: 14px; color: var(--pencil); }
+  .quote-more {
+    align-self: flex-end;
+    min-height: 44px;
+    margin: 4px -12px -12px 0;
+    padding: 0 12px;
+    border: 0;
+    background: none;
+    color: var(--ink);
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 3px;
     cursor: pointer;
   }
-  .quote-refresh:disabled { opacity: .5; cursor: default; }
-  .quote.error .quote-text::before, .quote.error .quote-text::after { content: none; }
-  .quote.error .quote-text { color: var(--muted); font-size: 14px; }
+  .quote-more:disabled { opacity: .4; cursor: default; }
 
-  .btn.share {
+  /* 뒤집기 버튼 */
+  .flip {
     display: flex;
     align-items: center;
-    justify-content: center;
-    gap: 8px;
-    width: 100%;
-    margin-top: 10px;
-    background: var(--ink);
-    border-color: var(--ink);
-    color: #fff;
+    gap: 6px;
+    min-height: 44px;
+    margin: 10px auto 0;
+    padding: 0 14px;
+    border: 0;
+    background: none;
+    color: var(--pencil);
+    font: inherit;
+    font-size: 14px;
+    cursor: pointer;
   }
-  .btn.share svg { width: 18px; height: 18px; }
-  .btn.share:hover { box-shadow: 0 6px 16px rgba(28, 36, 48, .25); }
+  .flip svg { width: 16px; height: 16px; }
+
+  /* ===== 실행 버튼 (엄지 영역) ===== */
+  .actions {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    padding-top: 24px;
+    animation: fadeUp .5s .45s ease-out backwards;
+  }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(16px); } }
+  .save, .act {
+    border-radius: 12px;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform .12s;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .save:active, .act:active { transform: scale(.97); }
+  .save {
+    grid-column: 1 / -1;
+    min-height: 52px;
+    border: 0;
+    background: var(--ink);
+    color: var(--paper);
+    font-size: 16px;
+  }
+  .act {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    min-height: 64px;
+    border: 1px solid var(--rule);
+    background: var(--paper);
+    color: var(--ink);
+    font-size: 14px;
+    text-decoration: none;
+  }
+  .act svg { width: 20px; height: 20px; }
+
+  /* 알림 */
   .toast {
     position: fixed;
     left: 50%;
-    bottom: 32px;
-    padding: 12px 18px;
+    bottom: calc(24px + env(safe-area-inset-bottom));
+    width: max-content;
+    max-width: calc(100% - 32px);
+    padding: 12px 16px;
     border-radius: 10px;
-    background: rgba(28, 36, 48, .92);
-    color: #fff;
+    background: var(--ink);
+    color: var(--paper);
     font-size: 14px;
     opacity: 0;
     transform: translate(-50%, 16px);
@@ -163,152 +216,100 @@
   }
   .toast.show { opacity: 1; transform: translate(-50%, 0); }
 
-  /* ===== 키네틱 효과 ===== */
-  /* 배경: 천천히 떠다니는 빛 */
-  body::before, body::after {
-    content: "";
-    position: fixed;
-    z-index: -1;
-    width: 60vmax; height: 60vmax;
-    border-radius: 50%;
-    filter: blur(60px);
-    opacity: .55;
-    pointer-events: none;
-  }
-  body::before {
-    background: radial-gradient(circle, #c9dbf7 0%, transparent 65%);
-    top: -20vmax; left: -15vmax;
-    animation: drift1 18s ease-in-out infinite alternate;
-  }
-  body::after {
-    background: radial-gradient(circle, #d8e8d2 0%, transparent 65%);
-    bottom: -25vmax; right: -20vmax;
-    animation: drift2 22s ease-in-out infinite alternate;
-  }
-  @keyframes drift1 { to { transform: translate(18vmax, 14vmax) scale(1.15); } }
-  @keyframes drift2 { to { transform: translate(-16vmax, -12vmax) scale(1.1); } }
-
-  /* 카드 등장 + 3D 기울기 */
-  .card {
-    position: relative;
-    transform-style: preserve-3d;
-    transition: transform .25s ease-out, box-shadow .25s ease-out;
-    animation: cardIn 1s cubic-bezier(.2, .8, .2, 1) backwards;
-    will-change: transform;
-  }
-  .card.tilting { transition: transform .08s linear, box-shadow .25s ease-out; }
-  .card:hover { box-shadow: 0 24px 60px rgba(28, 36, 48, 0.18); }
-  .card::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    background: radial-gradient(circle at var(--gx, 50%) var(--gy, 0%), rgba(255,255,255,.55), transparent 45%);
-    opacity: 0;
-    transition: opacity .3s;
-    pointer-events: none;
-    mix-blend-mode: soft-light;
-  }
-  .card.tilting::after { opacity: 1; }
-  @keyframes cardIn {
-    from { opacity: 0; transform: perspective(900px) translateY(40px) rotateX(18deg) scale(.94); }
-  }
-
-  /* 요소 순차 등장 */
-  .rise { animation: rise .7s cubic-bezier(.2, .8, .2, 1) backwards; animation-delay: var(--d, 0s); }
-  @keyframes rise { from { opacity: 0; transform: translateY(18px); } }
-
-  /* 로고: 등장 후 살짝 떠 있는 움직임 */
-  .logo.rise {
-    animation: rise .7s cubic-bezier(.2, .8, .2, 1) backwards, float 4.5s ease-in-out infinite;
-    animation-delay: var(--d, 0s), 1.4s;
-  }
-  @keyframes float { 50% { transform: translateY(-5px); } }
-
-  /* 이름: 글자 단위로 떨어지며 등장 */
-  .name .ch {
-    display: inline-block;
-    animation: charIn .7s cubic-bezier(.3, 1.4, .5, 1) backwards;
-    animation-delay: calc(.55s + var(--i) * .09s);
-  }
-  @keyframes charIn { from { opacity: 0; transform: translateY(-28px) rotate(-12deg); } }
-  .name:hover .ch { animation: wave .6s ease-in-out; animation-delay: calc(var(--i) * .06s); }
-  @keyframes wave { 40% { transform: translateY(-6px); } }
-
-  /* 날씨 배지 팝업 */
-  .weather:not([hidden]) { animation: pop .5s cubic-bezier(.3, 1.6, .5, 1) backwards; }
-  @keyframes pop { from { opacity: 0; transform: scale(.4); } }
-
-  /* 연락처·버튼 반응 */
-  .row:hover svg { animation: ring .6s ease-in-out; }
-  @keyframes ring {
-    20% { transform: rotate(-14deg); } 40% { transform: rotate(12deg); }
-    60% { transform: rotate(-8deg); } 80% { transform: rotate(4deg); }
-  }
-  .btn { transition: transform .15s, box-shadow .15s, background .15s; }
-  .btn:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(31, 95, 191, .2); }
-  .btn:active { transform: scale(.96); box-shadow: none; }
-
-  /* 명언 전환 */
-  .quote-text, .quote-author { transition: opacity .3s, transform .3s; }
-  .quote.loading .quote-text, .quote.loading .quote-author { opacity: 0; transform: translateY(6px); }
-  .quote-refresh:not(:disabled):hover { animation: spinHint .5s ease-in-out; }
-  @keyframes spinHint { 50% { transform: translateX(-3px); } }
-
-  /* 움직임 줄이기 설정을 켠 사용자에게는 효과 끔 */
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation: none !important; transition: none !important; }
   }
 </style>
 </head>
 <body>
-  <main class="card">
-    <section class="top">
-      <div class="weather" id="weather" hidden>
-        <span class="weather-icon" id="weather-icon"></span>
-        <span id="weather-temp"></span>
+  <main class="page">
+   <div class="hold">
+    <div class="stage">
+      <div class="card" id="card">
+        <section class="face front" aria-label="명함 앞면">
+          <div class="front-top">
+            <img class="logo" src="logo.png" alt="평촌아이티 로고" onerror="this.hidden = true">
+            <div class="weather" id="weather" hidden>
+              <span class="weather-icon" id="weather-icon" aria-hidden="true"></span>
+              <span id="weather-temp" aria-hidden="true"></span>
+            </div>
+          </div>
+          <div class="who">
+            <div class="name-line">
+              <h1 class="name">홍길동</h1>
+              <span class="title">사원</span>
+            </div>
+            <p class="company">평촌아이티</p>
+            <p class="phone">010-1234-5678</p>
+          </div>
+        </section>
+
+        <section class="face back" id="back" aria-label="명함 뒷면, 오늘의 문장" inert>
+          <div id="quote" aria-live="polite">
+            <p class="quote-text" id="quote-text">불러오는 중…</p>
+            <p class="quote-author" id="quote-author"></p>
+          </div>
+          <button class="quote-more" id="quote-more" type="button">다른 문장 보기</button>
+        </section>
       </div>
-      <img class="logo" src="logo.png" alt="평촌아이티 로고"
-           onerror="this.style.display='none'; document.querySelector('.logo-fallback').style.display='flex';">
-      <div class="logo-fallback" aria-hidden="true">평</div>
-      <div class="company">평촌아이티</div>
-    </section>
+    </div>
 
-    <section class="person">
-      <h1 class="name">홍길동</h1>
-      <p class="title">사원</p>
-    </section>
+    <button class="flip" id="flip" type="button" aria-pressed="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/><path d="M3 21v-5h5"/></svg>
+      <span id="flip-label">뒷면 보기</span>
+    </button>
+   </div>
 
-    <section class="contact">
-      <a class="row" href="tel:01012345678">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg>
-        <div>
-          <div class="label">휴대전화</div>
-          <div class="value">010-1234-5678</div>
-        </div>
+    <nav class="actions" aria-label="연락하기">
+      <button class="save" id="save" type="button">연락처 저장</button>
+      <a class="act" href="tel:01012345678">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg>
+        전화
       </a>
-      <div class="actions">
-        <a class="btn primary" href="tel:01012345678">전화하기</a>
-        <a class="btn" href="sms:01012345678">문자보내기</a>
-        <button class="btn" id="save">연락처 저장</button>
-      </div>
-      <button class="btn share" id="share">
+      <a class="act" href="sms:01012345678">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        문자
+      </a>
+      <button class="act" id="share" type="button">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>
-        명함 공유하기
+        공유
       </button>
-    </section>
-
-    <section class="quote" id="quote" aria-live="polite">
-      <p class="quote-text" id="quote-text">명언을 불러오는 중…</p>
-      <div class="quote-foot">
-        <span class="quote-author" id="quote-author"></span>
-        <button class="quote-refresh" id="quote-refresh">↻ 다른 명언</button>
-      </div>
-    </section>
+    </nav>
   </main>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
+  // ===== 알림 =====
+  var toastEl = document.getElementById('toast');
+  var toastTimer;
+  function showToast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toastEl.classList.remove('show'); }, 2800);
+  }
+
+  // ===== 명함 뒤집기 =====
+  var card = document.getElementById('card');
+  var back = document.getElementById('back');
+  var flipBtn = document.getElementById('flip');
+  var flipLabel = document.getElementById('flip-label');
+
+  function setFlipped(flipped) {
+    card.classList.toggle('flipped', flipped);
+    back.inert = !flipped;
+    flipBtn.setAttribute('aria-pressed', String(flipped));
+    flipLabel.textContent = flipped ? '앞면 보기' : '뒷면 보기';
+  }
+  flipBtn.addEventListener('click', function () {
+    setFlipped(!card.classList.contains('flipped'));
+  });
+  card.addEventListener('click', function (e) {
+    if (e.target.closest('button')) return; // 뒷면의 '다른 문장 보기'는 뒤집지 않음
+    setFlipped(!card.classList.contains('flipped'));
+  });
+
+  // ===== 연락처 저장 =====
   document.getElementById('save').addEventListener('click', function () {
     var vcf = [
       'BEGIN:VCARD', 'VERSION:3.0',
@@ -322,19 +323,11 @@
     a.href = URL.createObjectURL(blob);
     a.download = '홍길동_평촌아이티.vcf';
     a.click();
-    URL.revokeObjectURL(a.href);
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+    showToast('연락처 파일을 받았어요. 열면 주소록에 추가할 수 있어요.');
   });
 
-  // 공유하기
-  var toastEl = document.getElementById('toast');
-  var toastTimer;
-  function showToast(msg) {
-    toastEl.textContent = msg;
-    toastEl.classList.add('show');
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(function () { toastEl.classList.remove('show'); }, 2500);
-  }
-
+  // ===== 공유 =====
   function copyText(text) {
     if (navigator.clipboard && window.isSecureContext) {
       return navigator.clipboard.writeText(text);
@@ -351,37 +344,37 @@
       ok ? resolve() : reject();
     });
   }
-
+  function copyLink(url) {
+    copyText(url).then(
+      function () { showToast('명함 링크를 복사했어요.'); },
+      function () { showToast('링크를 복사하지 못했어요. 주소창의 주소를 직접 복사해 주세요.'); }
+    );
+  }
   document.getElementById('share').addEventListener('click', function () {
-    var shareData = {
-      title: '홍길동 | 평촌아이티',
-      text: '평촌아이티 사원 홍길동의 온라인 명함입니다.',
-      url: location.href
-    };
     if (location.protocol === 'file:') {
-      showToast('웹에 올린 뒤에 공유할 수 있습니다. (지금은 내 PC 파일 상태)');
+      showToast('명함을 웹에 올린 뒤에 공유할 수 있어요.');
       return;
     }
+    var shareData = {
+      title: '홍길동 | 평촌아이티',
+      text: '평촌아이티 홍길동의 명함입니다.',
+      url: location.href
+    };
     if (navigator.share) {
       navigator.share(shareData).catch(function (err) {
-        if (err && err.name === 'AbortError') return; // 사용자가 공유 창을 닫음
-        copyText(shareData.url).then(
-          function () { showToast('명함 링크를 복사했습니다.'); },
-          function () { showToast('공유하지 못했습니다.'); }
-        );
+        if (err && err.name === 'AbortError') return; // 공유 창을 닫음
+        copyLink(shareData.url);
       });
     } else {
-      copyText(shareData.url).then(
-        function () { showToast('명함 링크를 복사했습니다.'); },
-        function () { showToast('링크를 복사하지 못했습니다.'); }
-      );
+      copyLink(shareData.url);
     }
   });
 
+  // ===== 오늘의 문장 (뒷면) =====
   var quoteBox = document.getElementById('quote');
   var quoteText = document.getElementById('quote-text');
   var quoteAuthor = document.getElementById('quote-author');
-  var quoteBtn = document.getElementById('quote-refresh');
+  var quoteBtn = document.getElementById('quote-more');
 
   function loadQuote() {
     quoteBtn.disabled = true;
@@ -397,81 +390,25 @@
         if (!data.message) throw new Error('empty');
         quoteBox.classList.remove('error');
         quoteText.textContent = data.message;
-        var who = data.author || '';
-        if (data.authorProfile) who += (who ? ' · ' : '') + data.authorProfile;
-        quoteAuthor.textContent = who ? '— ' + who : '';
+        var who = [data.author, data.authorProfile].filter(Boolean).join(', ');
+        quoteAuthor.textContent = who;
+        quoteBtn.textContent = '다른 문장 보기';
       })
       .catch(function () {
         quoteBox.classList.add('error');
-        quoteText.textContent = '명언을 불러오지 못했습니다.';
+        quoteText.textContent = '문장을 불러오지 못했어요. 인터넷 연결을 확인한 뒤 다시 불러와 주세요.';
         quoteAuthor.textContent = '';
+        quoteBtn.textContent = '다시 불러오기';
       })
       .finally(function () {
         quoteBtn.disabled = false;
         quoteBox.classList.remove('loading');
       });
   }
-
   quoteBtn.addEventListener('click', loadQuote);
   loadQuote();
 
-  // ===== 키네틱 효과 =====
-  var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  // 이름을 글자 단위로 분리 (읽기 프로그램은 aria-label로 전체 이름을 읽음)
-  var nameEl = document.querySelector('.name');
-  var nameText = nameEl.textContent;
-  nameEl.setAttribute('aria-label', nameText);
-  nameEl.textContent = '';
-  Array.from(nameText).forEach(function (ch, i) {
-    var s = document.createElement('span');
-    s.className = 'ch';
-    s.setAttribute('aria-hidden', 'true');
-    s.style.setProperty('--i', i);
-    s.textContent = ch;
-    nameEl.appendChild(s);
-  });
-
-  // 요소 순차 등장
-  [
-    ['.logo', .25], ['.logo-fallback', .25], ['.company', .4],
-    ['.title', .85], ['.contact .row', 1.0], ['.actions', 1.1], ['.btn.share', 1.18], ['.quote', 1.3]
-  ].forEach(function (item) {
-    var el = document.querySelector(item[0]);
-    if (!el) return;
-    el.style.setProperty('--d', item[1] + 's');
-    el.classList.add('rise');
-  });
-
-  // 3D 기울기: 마우스(PC) / 기기 기울기(모바일)
-  var card = document.querySelector('.card');
-  var MAX_TILT = 8;
-  function tilt(nx, ny) { // nx, ny: -1 ~ 1
-    card.classList.add('tilting');
-    card.style.transform = 'perspective(900px) rotateX(' + (-ny * MAX_TILT) + 'deg) rotateY(' + (nx * MAX_TILT) + 'deg)';
-    card.style.setProperty('--gx', (50 + nx * 50) + '%');
-    card.style.setProperty('--gy', (50 + ny * 50) + '%');
-  }
-  function resetTilt() {
-    card.classList.remove('tilting');
-    card.style.transform = '';
-  }
-  if (!reduceMotion) {
-    card.addEventListener('pointermove', function (e) {
-      if (e.pointerType !== 'mouse') return;
-      var r = card.getBoundingClientRect();
-      tilt((e.clientX - r.left) / r.width * 2 - 1, (e.clientY - r.top) / r.height * 2 - 1);
-    });
-    card.addEventListener('pointerleave', resetTilt);
-    window.addEventListener('deviceorientation', function (e) {
-      if (e.gamma == null || e.beta == null) return;
-      var nx = Math.max(-1, Math.min(1, e.gamma / 30));
-      var ny = Math.max(-1, Math.min(1, (e.beta - 45) / 30));
-      tilt(nx, ny);
-    });
-  }
-
-  // 날씨 (Open-Meteo, WMO 날씨 코드)
+  // ===== 날씨 (Open-Meteo, WMO 날씨 코드) =====
   var PYEONGCHON = { lat: 37.39, lon: 126.96 };
 
   function weatherInfo(code, isDay) {
@@ -495,14 +432,16 @@
       .then(function (data) {
         var cur = data.current;
         var info = weatherInfo(cur.weather_code, cur.is_day === 1);
+        var temp = Math.round(cur.temperature_2m);
         var box = document.getElementById('weather');
         document.getElementById('weather-icon').textContent = info[0];
-        document.getElementById('weather-temp').textContent = Math.round(cur.temperature_2m) + '°';
+        document.getElementById('weather-temp').textContent = temp + '°';
         box.title = info[1];
-        box.setAttribute('aria-label', '현재 날씨 ' + info[1] + ', ' + Math.round(cur.temperature_2m) + '도');
+        box.setAttribute('role', 'img');
+        box.setAttribute('aria-label', '현재 날씨 ' + info[1] + ', ' + temp + '도');
         box.hidden = false;
       })
-      .catch(function () { /* 실패 시 날씨 칸은 숨긴 채로 둠 */ });
+      .catch(function () { /* 실패하면 날씨는 표시하지 않음 */ });
   }
 
   if (navigator.geolocation) {
