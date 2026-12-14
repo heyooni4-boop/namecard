@@ -132,6 +132,133 @@
   .quote-refresh:disabled { opacity: .5; cursor: default; }
   .quote.error .quote-text::before, .quote.error .quote-text::after { content: none; }
   .quote.error .quote-text { color: var(--muted); font-size: 14px; }
+
+  .btn.share {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    margin-top: 10px;
+    background: var(--ink);
+    border-color: var(--ink);
+    color: #fff;
+  }
+  .btn.share svg { width: 18px; height: 18px; }
+  .btn.share:hover { box-shadow: 0 6px 16px rgba(28, 36, 48, .25); }
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: 32px;
+    padding: 12px 18px;
+    border-radius: 10px;
+    background: rgba(28, 36, 48, .92);
+    color: #fff;
+    font-size: 14px;
+    opacity: 0;
+    transform: translate(-50%, 16px);
+    transition: opacity .25s, transform .25s;
+    pointer-events: none;
+    z-index: 10;
+  }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+  /* ===== 키네틱 효과 ===== */
+  /* 배경: 천천히 떠다니는 빛 */
+  body::before, body::after {
+    content: "";
+    position: fixed;
+    z-index: -1;
+    width: 60vmax; height: 60vmax;
+    border-radius: 50%;
+    filter: blur(60px);
+    opacity: .55;
+    pointer-events: none;
+  }
+  body::before {
+    background: radial-gradient(circle, #c9dbf7 0%, transparent 65%);
+    top: -20vmax; left: -15vmax;
+    animation: drift1 18s ease-in-out infinite alternate;
+  }
+  body::after {
+    background: radial-gradient(circle, #d8e8d2 0%, transparent 65%);
+    bottom: -25vmax; right: -20vmax;
+    animation: drift2 22s ease-in-out infinite alternate;
+  }
+  @keyframes drift1 { to { transform: translate(18vmax, 14vmax) scale(1.15); } }
+  @keyframes drift2 { to { transform: translate(-16vmax, -12vmax) scale(1.1); } }
+
+  /* 카드 등장 + 3D 기울기 */
+  .card {
+    position: relative;
+    transform-style: preserve-3d;
+    transition: transform .25s ease-out, box-shadow .25s ease-out;
+    animation: cardIn 1s cubic-bezier(.2, .8, .2, 1) backwards;
+    will-change: transform;
+  }
+  .card.tilting { transition: transform .08s linear, box-shadow .25s ease-out; }
+  .card:hover { box-shadow: 0 24px 60px rgba(28, 36, 48, 0.18); }
+  .card::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: radial-gradient(circle at var(--gx, 50%) var(--gy, 0%), rgba(255,255,255,.55), transparent 45%);
+    opacity: 0;
+    transition: opacity .3s;
+    pointer-events: none;
+    mix-blend-mode: soft-light;
+  }
+  .card.tilting::after { opacity: 1; }
+  @keyframes cardIn {
+    from { opacity: 0; transform: perspective(900px) translateY(40px) rotateX(18deg) scale(.94); }
+  }
+
+  /* 요소 순차 등장 */
+  .rise { animation: rise .7s cubic-bezier(.2, .8, .2, 1) backwards; animation-delay: var(--d, 0s); }
+  @keyframes rise { from { opacity: 0; transform: translateY(18px); } }
+
+  /* 로고: 등장 후 살짝 떠 있는 움직임 */
+  .logo.rise {
+    animation: rise .7s cubic-bezier(.2, .8, .2, 1) backwards, float 4.5s ease-in-out infinite;
+    animation-delay: var(--d, 0s), 1.4s;
+  }
+  @keyframes float { 50% { transform: translateY(-5px); } }
+
+  /* 이름: 글자 단위로 떨어지며 등장 */
+  .name .ch {
+    display: inline-block;
+    animation: charIn .7s cubic-bezier(.3, 1.4, .5, 1) backwards;
+    animation-delay: calc(.55s + var(--i) * .09s);
+  }
+  @keyframes charIn { from { opacity: 0; transform: translateY(-28px) rotate(-12deg); } }
+  .name:hover .ch { animation: wave .6s ease-in-out; animation-delay: calc(var(--i) * .06s); }
+  @keyframes wave { 40% { transform: translateY(-6px); } }
+
+  /* 날씨 배지 팝업 */
+  .weather:not([hidden]) { animation: pop .5s cubic-bezier(.3, 1.6, .5, 1) backwards; }
+  @keyframes pop { from { opacity: 0; transform: scale(.4); } }
+
+  /* 연락처·버튼 반응 */
+  .row:hover svg { animation: ring .6s ease-in-out; }
+  @keyframes ring {
+    20% { transform: rotate(-14deg); } 40% { transform: rotate(12deg); }
+    60% { transform: rotate(-8deg); } 80% { transform: rotate(4deg); }
+  }
+  .btn { transition: transform .15s, box-shadow .15s, background .15s; }
+  .btn:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(31, 95, 191, .2); }
+  .btn:active { transform: scale(.96); box-shadow: none; }
+
+  /* 명언 전환 */
+  .quote-text, .quote-author { transition: opacity .3s, transform .3s; }
+  .quote.loading .quote-text, .quote.loading .quote-author { opacity: 0; transform: translateY(6px); }
+  .quote-refresh:not(:disabled):hover { animation: spinHint .5s ease-in-out; }
+  @keyframes spinHint { 50% { transform: translateX(-3px); } }
+
+  /* 움직임 줄이기 설정을 켠 사용자에게는 효과 끔 */
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
 </style>
 </head>
 <body>
@@ -165,6 +292,10 @@
         <a class="btn" href="sms:01012345678">문자보내기</a>
         <button class="btn" id="save">연락처 저장</button>
       </div>
+      <button class="btn share" id="share">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>
+        명함 공유하기
+      </button>
     </section>
 
     <section class="quote" id="quote" aria-live="polite">
@@ -175,6 +306,7 @@
       </div>
     </section>
   </main>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
   document.getElementById('save').addEventListener('click', function () {
@@ -193,6 +325,59 @@
     URL.revokeObjectURL(a.href);
   });
 
+  // 공유하기
+  var toastEl = document.getElementById('toast');
+  var toastTimer;
+  function showToast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toastEl.classList.remove('show'); }, 2500);
+  }
+
+  function copyText(text) {
+    if (navigator.clipboard && window.isSecureContext) {
+      return navigator.clipboard.writeText(text);
+    }
+    return new Promise(function (resolve, reject) {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      ok ? resolve() : reject();
+    });
+  }
+
+  document.getElementById('share').addEventListener('click', function () {
+    var shareData = {
+      title: '홍길동 | 평촌아이티',
+      text: '평촌아이티 사원 홍길동의 온라인 명함입니다.',
+      url: location.href
+    };
+    if (location.protocol === 'file:') {
+      showToast('웹에 올린 뒤에 공유할 수 있습니다. (지금은 내 PC 파일 상태)');
+      return;
+    }
+    if (navigator.share) {
+      navigator.share(shareData).catch(function (err) {
+        if (err && err.name === 'AbortError') return; // 사용자가 공유 창을 닫음
+        copyText(shareData.url).then(
+          function () { showToast('명함 링크를 복사했습니다.'); },
+          function () { showToast('공유하지 못했습니다.'); }
+        );
+      });
+    } else {
+      copyText(shareData.url).then(
+        function () { showToast('명함 링크를 복사했습니다.'); },
+        function () { showToast('링크를 복사하지 못했습니다.'); }
+      );
+    }
+  });
+
   var quoteBox = document.getElementById('quote');
   var quoteText = document.getElementById('quote-text');
   var quoteAuthor = document.getElementById('quote-author');
@@ -200,12 +385,15 @@
 
   function loadQuote() {
     quoteBtn.disabled = true;
+    quoteBox.classList.add('loading');
+    var minWait = new Promise(function (r) { setTimeout(r, 300); });
     fetch('https://kradvice-pitca.vercel.app/api/advice', { cache: 'no-store' })
       .then(function (res) {
         if (!res.ok) throw new Error(res.status);
-        return res.json();
+        return Promise.all([res.json(), minWait]);
       })
-      .then(function (data) {
+      .then(function (results) {
+        var data = results[0];
         if (!data.message) throw new Error('empty');
         quoteBox.classList.remove('error');
         quoteText.textContent = data.message;
@@ -218,11 +406,70 @@
         quoteText.textContent = '명언을 불러오지 못했습니다.';
         quoteAuthor.textContent = '';
       })
-      .finally(function () { quoteBtn.disabled = false; });
+      .finally(function () {
+        quoteBtn.disabled = false;
+        quoteBox.classList.remove('loading');
+      });
   }
 
   quoteBtn.addEventListener('click', loadQuote);
   loadQuote();
+
+  // ===== 키네틱 효과 =====
+  var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // 이름을 글자 단위로 분리 (읽기 프로그램은 aria-label로 전체 이름을 읽음)
+  var nameEl = document.querySelector('.name');
+  var nameText = nameEl.textContent;
+  nameEl.setAttribute('aria-label', nameText);
+  nameEl.textContent = '';
+  Array.from(nameText).forEach(function (ch, i) {
+    var s = document.createElement('span');
+    s.className = 'ch';
+    s.setAttribute('aria-hidden', 'true');
+    s.style.setProperty('--i', i);
+    s.textContent = ch;
+    nameEl.appendChild(s);
+  });
+
+  // 요소 순차 등장
+  [
+    ['.logo', .25], ['.logo-fallback', .25], ['.company', .4],
+    ['.title', .85], ['.contact .row', 1.0], ['.actions', 1.1], ['.btn.share', 1.18], ['.quote', 1.3]
+  ].forEach(function (item) {
+    var el = document.querySelector(item[0]);
+    if (!el) return;
+    el.style.setProperty('--d', item[1] + 's');
+    el.classList.add('rise');
+  });
+
+  // 3D 기울기: 마우스(PC) / 기기 기울기(모바일)
+  var card = document.querySelector('.card');
+  var MAX_TILT = 8;
+  function tilt(nx, ny) { // nx, ny: -1 ~ 1
+    card.classList.add('tilting');
+    card.style.transform = 'perspective(900px) rotateX(' + (-ny * MAX_TILT) + 'deg) rotateY(' + (nx * MAX_TILT) + 'deg)';
+    card.style.setProperty('--gx', (50 + nx * 50) + '%');
+    card.style.setProperty('--gy', (50 + ny * 50) + '%');
+  }
+  function resetTilt() {
+    card.classList.remove('tilting');
+    card.style.transform = '';
+  }
+  if (!reduceMotion) {
+    card.addEventListener('pointermove', function (e) {
+      if (e.pointerType !== 'mouse') return;
+      var r = card.getBoundingClientRect();
+      tilt((e.clientX - r.left) / r.width * 2 - 1, (e.clientY - r.top) / r.height * 2 - 1);
+    });
+    card.addEventListener('pointerleave', resetTilt);
+    window.addEventListener('deviceorientation', function (e) {
+      if (e.gamma == null || e.beta == null) return;
+      var nx = Math.max(-1, Math.min(1, e.gamma / 30));
+      var ny = Math.max(-1, Math.min(1, (e.beta - 45) / 30));
+      tilt(nx, ny);
+    });
+  }
 
   // 날씨 (Open-Meteo, WMO 날씨 코드)
   var PYEONGCHON = { lat: 37.39, lon: 126.96 };
