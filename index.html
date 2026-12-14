@@ -90,6 +90,31 @@
     cursor: pointer;
   }
   .btn.primary { background: var(--accent); color: #fff; }
+  .quote {
+    margin: 0 32px 32px;
+    padding: 20px 20px 16px;
+    background: #f5f8fd;
+    border-left: 3px solid var(--accent);
+    border-radius: 10px;
+  }
+  .quote-text { font-size: 15px; line-height: 1.6; word-break: keep-all; min-height: 24px; }
+  .quote-text::before { content: "\201C"; color: var(--accent); font-weight: 700; margin-right: 2px; }
+  .quote-text::after { content: "\201D"; color: var(--accent); font-weight: 700; margin-left: 2px; }
+  .quote-foot { display: flex; align-items: center; justify-content: space-between; margin-top: 10px; gap: 10px; }
+  .quote-author { font-size: 13px; color: var(--muted); }
+  .quote-refresh {
+    flex: none;
+    border: none;
+    background: none;
+    color: var(--accent);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .quote-refresh:disabled { opacity: .5; cursor: default; }
+  .quote.error .quote-text::before, .quote.error .quote-text::after { content: none; }
+  .quote.error .quote-text { color: var(--muted); font-size: 14px; }
 </style>
 </head>
 <body>
@@ -120,6 +145,14 @@
         <button class="btn" id="save">연락처 저장</button>
       </div>
     </section>
+
+    <section class="quote" id="quote" aria-live="polite">
+      <p class="quote-text" id="quote-text">명언을 불러오는 중…</p>
+      <div class="quote-foot">
+        <span class="quote-author" id="quote-author"></span>
+        <button class="quote-refresh" id="quote-refresh">↻ 다른 명언</button>
+      </div>
+    </section>
   </main>
 
 <script>
@@ -138,6 +171,37 @@
     a.click();
     URL.revokeObjectURL(a.href);
   });
+
+  var quoteBox = document.getElementById('quote');
+  var quoteText = document.getElementById('quote-text');
+  var quoteAuthor = document.getElementById('quote-author');
+  var quoteBtn = document.getElementById('quote-refresh');
+
+  function loadQuote() {
+    quoteBtn.disabled = true;
+    fetch('https://kradvice-pitca.vercel.app/api/advice', { cache: 'no-store' })
+      .then(function (res) {
+        if (!res.ok) throw new Error(res.status);
+        return res.json();
+      })
+      .then(function (data) {
+        if (!data.message) throw new Error('empty');
+        quoteBox.classList.remove('error');
+        quoteText.textContent = data.message;
+        var who = data.author || '';
+        if (data.authorProfile) who += (who ? ' · ' : '') + data.authorProfile;
+        quoteAuthor.textContent = who ? '— ' + who : '';
+      })
+      .catch(function () {
+        quoteBox.classList.add('error');
+        quoteText.textContent = '명언을 불러오지 못했습니다.';
+        quoteAuthor.textContent = '';
+      })
+      .finally(function () { quoteBtn.disabled = false; });
+  }
+
+  quoteBtn.addEventListener('click', loadQuote);
+  loadQuote();
 </script>
 </body>
 </html>
